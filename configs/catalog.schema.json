@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://socorro-boot.example.com/schemas/catalog.schema.json",
+  "title": "Socorro Boot - Catalogo de Ferramentas",
+  "description": "Esquema que valida cada entrada do catalogo de ferramentas de recuperacao do Windows (Socorro Boot).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "category",
+    "version",
+    "officialSource",
+    "sha256",
+    "license",
+    "redistributable",
+    "architecture",
+    "execPath",
+    "descriptionPtBr",
+    "requiresAdmin"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Identificador unico da ferramenta no catalogo (slug, sem espacos).",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "name": {
+      "type": "string",
+      "description": "Nome comercial da ferramenta.",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "category": {
+      "type": "string",
+      "description": "Categoria da ferramenta.",
+      "enum": [
+        "diagnostic",
+        "repair",
+        "data-recovery",
+        "password-reset",
+        "network",
+        "system",
+        "other"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "description": "Versao da ferramenta conforme divulgada na fonte oficial.",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "officialSource": {
+      "type": "string",
+      "description": "URL da pagina oficial de download/Projeto da ferramenta.",
+      "format": "uri",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "sha256": {
+      "type": "string",
+      "description": "Hash SHA-256 do instalador/binario oficial (64 hex) ou PENDENTE_VERIFICACAO.",
+      "pattern": "^[0-9a-fA-F]{64}$|^PENDENTE_VERIFICACAO$"
+    },
+    "hashStatus": {
+      "type": "string",
+      "description": "Status de verificacao do hash SHA-256. Valores: PENDENTE (nao verificado) ou VERIFIED (conferido com a fonte oficial).",
+      "enum": ["PENDENTE", "VERIFIED"],
+      "default": "PENDENTE"
+    },
+    "license": {
+      "type": "string",
+      "description": "Nome da licenca da ferramenta (ex.: GPL-3.0-only, MIT, Freeware, Proprietario).",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "redistributable": {
+      "type": "boolean",
+      "description": "True se a licenca permite redistribuir o binario no pendrive/ISO."
+    },
+    "architecture": {
+      "type": "string",
+      "description": "Arquitetura suportada pelo binario.",
+      "enum": ["x86", "x64", "any"]
+    },
+    "execPath": {
+      "type": "string",
+      "description": "Caminho do executavel dentro da imagem de boot (relativo a tools/).",
+      "minLength": 1,
+      "maxLength": 260
+    },
+    "descriptionPtBr": {
+      "type": "string",
+      "description": "Descricao da ferramenta em portugues do Brasil.",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "requiresAdmin": {
+      "type": "boolean",
+      "description": "True se a ferramenta requer executar como Administrador."
+    },
+    "legalNotice": {
+      "type": "string",
+      "description": "Aviso legal obrigatorio para ferramentas de redefinicao de senha/recuperacao.",
+      "maxLength": 1000
+    }
+  },
+  "additionalProperties": false
+}

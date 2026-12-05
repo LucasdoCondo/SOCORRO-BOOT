@@ -1,0 +1,64 @@
+# .gitignore — SOCORRO BOOT
+
+## Build / output
+*.exe
+*.dll
+*.pdb
+*.iso
+*.wim
+*.vhd
+*.vhdx
+.wimboot/
+
+## .NET
+[Bb]in/
+[Oo]bj/
+publish/
+*.user
+*.userosscache
+*.sln.cache
+.vs/
+
+## Python caches (legacy, keep excluded)
+__pycache__/
+*.py[cod]
+*$py.class
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Environment / secrets
+.env
+.env.local
+*.key
+*.pem
+secrets/
+
+## Logs
+*.log
+logs/
+
+## Data / runtime images (do not version large binaries)
+media/
+iso/
+output/
+
+## IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+## Windows PE temp
+mount/
+winpe_temp/
+
+## Registry backups (large binary files)
+*.reg

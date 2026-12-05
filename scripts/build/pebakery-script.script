@@ -1,0 +1,79 @@
+[Main]
+Title=SOCORRO BOOT WinPE Build
+Description=Constrói WinPE para o toolkit SOCORRO BOOT usando a mídia Windows do usuário
+Author=SOCORRO BOOT Team
+Version=1.0
+WinPEVersion=10
+Architecture=x64
+
+[variables]
+# Caminhos injetados pelo build-pe.ps1 via linha de comando
+#$MediaPath#   -> ISO/imagem Windows do usuário (contém sources\boot.wim)
+#$WorkDir#     -> Diretório de trabalho temporário
+#$OutputPath#  -> Caminho da ISO de saída
+#$MountDir#    -> Ponto de montagem do boot.wim (derivado de WorkDir)
+
+[process]
+
+# -------------------------------------------------------------------
+# 1. Montar boot.wim da mídia do usuário (nunca redistribuído por este projeto)
+# -------------------------------------------------------------------
+Mount_Wim:
+  File=#$MediaPath#\sources\boot.wim
+  Index=1
+  MountDir=#$WorkDir#\mount
+
+# -------------------------------------------------------------------
+# 2. Injetar drivers essenciais (NVMe, RAID, Intel VMD, USB 3, rede)
+#    Cada pasta deve conter .inf, .sys e .cat obtidos das fontes oficiais
+#    do fabricante, com SHA-256 verificado antes do build.
+# -------------------------------------------------------------------
+Add_Drivers:
+  Driver=#$WorkDir#\drivers\nvme
+  Driver=#$WorkDir#\drivers\raid
+  Driver=#$WorkDir#\drivers\intel-vmd
+  Driver=#$WorkDir#\drivers\usb3
+  Driver=#$WorkDir#\drivers\network
+
+# -------------------------------------------------------------------
+# 3. Adicionar pacotes de linguagem e suporte do WinPE
+# -------------------------------------------------------------------
+Add_Packages:
+  Package=WinPE-WMI
+  Package=WinPE-Scripting
+  Package=WinPE-NetFx
+  Package=WinPE-PowerShell
+
+# -------------------------------------------------------------------
+# 4. Copiar launcher SOCORRO BOOT e catálogo para o WinPE
+# -------------------------------------------------------------------
+Add_Files:
+  Source=#$WorkDir#\..\launcher\bin\Release\net8.0-windows\win-x64\SocorroBoot.exe
+  Dest=#$MountDir#\Program Files\SocorroBoot\SocorroBoot.exe
+
+  Source=#$WorkDir#\..\configs\catalog.json
+  Dest=#$MountDir#\Program Files\SocorroBoot\configs\catalog.json
+
+# -------------------------------------------------------------------
+# 5. Script de inicialização do WinPE (inicia o launcher automaticamente)
+# -------------------------------------------------------------------
+Add_Files:
+  Source=#$WorkDir#\..\src\winpe\startnet.cmd
+  Dest=#$MountDir#\Windows\System32\startnet.cmd
+
+# -------------------------------------------------------------------
+# 6. Gerar ISO bootável (UEFI + BIOS legado)
+# -------------------------------------------------------------------
+Make_ISO:
+  BootImage=#$MountDir#\Windows\Boot\PXE\bootmgfw.efi
+  Output=#$OutputPath#
+  Format=ISO
+  UDF=True
+  Joliet=True
+
+# -------------------------------------------------------------------
+# 7. Desmontar o WIM (manter alterações)
+# -------------------------------------------------------------------
+Unmount_Wim:
+  MountDir=#$MountDir#
+  Discard=False
